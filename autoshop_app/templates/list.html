@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>{{ cfg.title }}</h2>
+<a href="{{ url_for('add_row', table_name=table_name) }}">Добавить</a>
+<table>
+  <tr>
+    {% for f in cfg.fields %}<th>{{ f.label }}</th>{% endfor %}
+    <th>Действия</th>
+  </tr>
+  {% for row in rows %}
+  <tr>
+    {% for f in cfg.fields %}
+      <td>
+        {% if f.type == 'fk' %}
+          {{ lookups.get(f.name, {}).get(row[f.name], row[f.name]) }}
+        {% else %}
+          {{ row[f.name] }}
+        {% endif %}
+      </td>
+    {% endfor %}
+    <td>
+      {% set qs = [] %}
+      {% for p in cfg.pk %}{% set _ = qs.append(p ~ '=' ~ row[p]) %}{% endfor %}
+      <a href="{{ url_for('edit_row', table_name=table_name) }}?{{ qs|join('&') }}">Изменить</a>
+      <form method="post" action="{{ url_for('delete_row', table_name=table_name) }}" style="display:inline">
+        {% for p in cfg.pk %}
+          <input type="hidden" name="{{ p }}" value="{{ row[p] }}">
+        {% endfor %}
+        <button type="submit">Удалить</button>
+      </form>
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+{% endblock %}

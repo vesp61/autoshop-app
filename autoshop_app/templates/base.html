@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Автомагазин</title>
+</head>
+<body>
+  <nav>
+    <a href="{{ url_for('index') }}">Главная</a>
+  </nav>
+  <hr>
+  {% block content %}{% endblock %}
+</body>
+</html>

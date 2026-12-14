@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Учёт запчастей в автомагазине</h1>
+<ul>
+  {% for name, cfg in tables.items() %}
+    <li><a href="{{ url_for('list_table', table_name=name) }}">{{ cfg.title }}</a></li>
+  {% endfor %}
+</ul>
+{% endblock %}

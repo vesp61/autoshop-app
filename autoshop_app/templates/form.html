@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>{{ 'Добавить' if action == 'add' else 'Изменить' }} — {{ cfg.title }}</h2>
+<form method="post">
+  {% for f in cfg.fields %}
+    <p>
+      <label>{{ f.label }}:</label><br>
+      {% if f.type == 'fk' %}
+        <select name="{{ f.name }}">
+          {% for item in lookups[f.name] %}
+            <option value="{{ item.id }}"
+              {% if row.get(f.name) and row.get(f.name)|string == item.id|string %}selected{% endif %}>
+              {{ item.label }}
+            </option>
+          {% endfor %}
+        </select>
+      {% elif f.type == 'select' %}
+        <select name="{{ f.name }}">
+          {% for opt in f.options %}
+            <option value="{{ opt }}"
+              {% if row.get(f.name) == opt %}selected{% endif %}>{{ opt }}</option>
+          {% endfor %}
+        </select>
+      {% else %}
+        <input type="{{ f.type }}" name="{{ f.name }}"
+               value="{{ row.get(f.name, '') }}">
+      {% endif %}
+    </p>
+  {% endfor %}
+  {% if action == 'edit' %}
+    {% for p in cfg.pk %}
+      <input type="hidden" name="{{ p }}" value="{{ pk_vals[loop.index0] }}">
+    {% endfor %}
+  {% endif %}
+  <button type="submit">Сохранить</button>
+</form>
+{% endblock %}
