@@ -1,7 +1,10 @@
+-- Создание базы (выполняется в базе postgres)
 CREATE DATABASE autoshop TEMPLATE template0 ENCODING 'UTF8';
 
+-- Далее выполняется в базе autoshop
 SET client_encoding TO 'UTF8';
 
+-- ДОМЕНЫ
 CREATE DOMAIN phone_domain AS varchar(20)
     CHECK (VALUE ~ '^[0-9+\-() ]{5,20}$');
 CREATE DOMAIN position_domain AS varchar(30)
@@ -9,6 +12,7 @@ CREATE DOMAIN position_domain AS varchar(30)
 CREATE DOMAIN positive_int AS integer CHECK (VALUE >= 0);
 CREATE DOMAIN positive_price AS numeric(10,2) CHECK (VALUE > 0);
 
+-- ТАБЛИЦЫ
 CREATE TABLE suppliers (
     id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     name varchar(150) NOT NULL,
@@ -64,6 +68,7 @@ CREATE TABLE sale_items (
     PRIMARY KEY (sale_id, part_id)
 );
 
+-- ТРИГГЕРЫ
 CREATE OR REPLACE FUNCTION trg_supply_item_ins() RETURNS trigger AS $$
 BEGIN
     UPDATE parts SET stock = stock + NEW.quantity WHERE id = NEW.part_id;
@@ -89,6 +94,18 @@ CREATE TRIGGER sale_item_before_insert
 BEFORE INSERT ON sale_items
 FOR EACH ROW EXECUTE FUNCTION trg_sale_item_ins();
 
+-- ХРАНИМАЯ ПРОЦЕДУРА (для добавления позиции поступления)
+CREATE OR REPLACE PROCEDURE add_supply_item(
+    p_supply_id integer, p_part_id integer, p_qty integer, p_price numeric
+)
+LANGUAGE plpgsql AS $$
+BEGIN
+    INSERT INTO supply_items(supply_id, part_id, quantity, purchase_price)
+    VALUES (p_supply_id, p_part_id, p_qty, p_price);
+END;
+$$;
+
+-- ДАННЫЕ
 INSERT INTO suppliers (name, phone, city) VALUES
     ('ООО АвтоДеталь', '+79001110001', 'Москва'),
     ('ИП Иванов', '+79001110002', 'Казань');
