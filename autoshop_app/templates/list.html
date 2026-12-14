@@ -2,7 +2,7 @@
 {% block content %}
 <h2>{{ cfg.title }}</h2>
 <a href="{{ url_for('add_row', table_name=table_name) }}">Добавить</a>
-<table>
+<table border="1" cellpadding="4" cellspacing="0">
   <tr>
     {% for f in cfg.fields %}<th>{{ f.label }}</th>{% endfor %}
     <th>Действия</th>

@@ -114,11 +114,13 @@ def psql(query):
     env["PGCLIENTENCODING"] = "UTF8"
     cmd = [
         PSQL, "-h", DB_HOST, "-p", DB_PORT, "-U", DB_USER,
-        "-d", DB_NAME, "-A", "-t", "-F", "|", "-c", query
+        "-d", DB_NAME, "-A", "-t", "-F", "|", "-v", "ON_ERROR_STOP=1", "-c", query
     ]
     p = subprocess.run(cmd, capture_output=True, env=env)
     out = p.stdout.decode("utf-8", errors="replace").strip()
     err = p.stderr.decode("utf-8", errors="replace").strip()
+    if p.returncode != 0 or "ERROR" in out or "ОШИБКА" in out:
+        err = err or out or "Ошибка БД"
     return out, err
 
 
@@ -151,7 +153,7 @@ def list_table(table_name):
     if table_name not in TABLES:
         return "Таблица не найдена", 404
     cfg = TABLES[table_name]
-    cols = [f["name"] for f in cfg["fields"]]
+    cols = ["id"] + [f["name"] for f in cfg["fields"]]
     out, err = psql(f"SELECT {', '.join(cols)} FROM {table_name} ORDER BY 1;")
     rows = []
     for line in out.splitlines():
@@ -221,7 +223,7 @@ def edit_row(table_name):
         return render_template("form.html", table_name=table_name, cfg=cfg,
                                lookups=get_lookups(cfg), row=request.form,
                                action="edit", pk_vals=pk_vals)
-    cols = [f["name"] for f in cfg["fields"]]
+    cols = ["id"] + [f["name"] for f in cfg["fields"]]
     where = " AND ".join(
         f"{p} = '{v}'" for p, v in zip(pk_fields, pk_vals)
     )
